@@ -236,19 +236,6 @@ namespace Minis.Backend
                     }
                     break;
                 }
-                case 0xA0: // Note pressure
-                {
-                    if (length < 2)
-                        break;
-
-                    int channel = status & 0x0F;
-                    byte note = buffer[0];
-                    byte velocity = buffer[1];
-
-                    _allChannels.ProcessNotePressure(note, velocity);
-                    GetChannelDevice(channel).ProcessNotePressure(note, velocity);
-                    break;
-                }
                 case 0xB0: // Control change
                 {
                     if (length < 2)
