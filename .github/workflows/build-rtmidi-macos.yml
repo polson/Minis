@@ -19,6 +19,18 @@ jobs:
           curl -sSL -o rtmidi.tar.gz "https://github.com/thestk/rtmidi/archive/refs/tags/${RTMIDI_VERSION}.tar.gz"
           tar xzf rtmidi.tar.gz
 
+      # Stock RtMidi runs the run loop inline in six places while opening
+      # ports. That conflicts with Unity's player loop (keyboard/mouse events
+      # stall until another event arrives), so Keijiro commented all six out
+      # in his Unity build. Do the same here; fail if the count ever changes.
+      - name: Disable CFRunLoopRunInMode calls
+        working-directory: rtmidi-${{ env.RTMIDI_VERSION }}
+        run: |
+          test "$(grep -c 'CFRunLoopRunInMode' RtMidi.cpp)" -eq 6
+          sed -i '' 's|^\(.*CFRunLoopRunInMode.*\)$|//  \1|' RtMidi.cpp
+          test "$(grep -c 'CFRunLoopRunInMode' RtMidi.cpp)" -eq 6
+          ! grep -Eq '^[[:space:]]*CFRunLoopRunInMode' RtMidi.cpp
+
       # Built directly rather than through CMake so the output name matches the
       # plugin Minis loads (libRtMidi.dylib). Not re-signed with codesign: the
       # linker's own ad-hoc signature is what loads reliably on current macOS.
